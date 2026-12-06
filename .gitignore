@@ -1,0 +1,24 @@
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Build output
+node_modules/
+dist/
+target/
+src-tauri/gen/
+.vite/
+*.log
+*.dmg
+*.AppImage
+*.msi
+*.exe
+
+# Local env
+.env
+.env.*

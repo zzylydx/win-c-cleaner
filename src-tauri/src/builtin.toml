@@ -1,0 +1,438 @@
+# Built-in cleanup rules.
+# Paths are declarative data, never executable scripts.
+# `risk = "safe"` is default-selected; `review` is never auto-selected.
+
+version = 1
+
+# ---------------------------------------------------------------------------
+# Windows
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "win.user-temp"
+name = "用户临时文件"
+category = "system"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%TEMP%", "%LOCALAPPDATA%\\Temp"]
+impact = "临时文件会自动重建；正在被占用的文件会跳过。"
+
+[[rules]]
+id = "win.crash-dumps"
+name = "崩溃转储"
+category = "system"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\CrashDumps"]
+impact = "删除崩溃转储；不影响应用运行，但会丢失历史诊断信息。"
+
+[[rules]]
+id = "win.browser.chrome"
+name = "Chrome 缓存"
+category = "browser"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = [
+  "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache",
+  "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache",
+  "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache",
+]
+process_guard = ["chrome.exe"]
+impact = "首次打开网页会略慢；不影响 Cookie、密码、书签和历史记录。"
+note = "需要先关闭 Chrome。"
+
+[[rules]]
+id = "win.browser.edge"
+name = "Edge 缓存"
+category = "browser"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = [
+  "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache",
+  "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache",
+  "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache",
+]
+process_guard = ["msedge.exe"]
+impact = "首次打开网页会略慢；不影响 Cookie、密码、书签和历史记录。"
+note = "需要先关闭 Edge。"
+
+[[rules]]
+id = "win.browser.firefox"
+name = "Firefox 缓存"
+category = "browser"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"]
+process_guard = ["firefox.exe"]
+impact = "首次打开网页会略慢；不影响登录状态、书签和历史记录。"
+note = "需要先关闭 Firefox。"
+
+[[rules]]
+id = "win.dev.npm"
+name = "npm 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\npm-cache\\_cacache"]
+impact = "下次 npm install 会重新下载依赖；不影响已安装的全局包与项目文件。"
+
+[[rules]]
+id = "win.dev.pip"
+name = "pip 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\pip\\Cache"]
+impact = "下次 pip install 会重新下载包；不影响已安装的 Python 环境。"
+
+[[rules]]
+id = "win.dev.yarn"
+name = "Yarn 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\Yarn\\Cache"]
+impact = "下次安装依赖会重新下载；不影响项目源码。"
+
+[[rules]]
+id = "win.dev.go-build"
+name = "Go 构建缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\go-build"]
+impact = "下次 go build 会重新编译；不影响源码和已安装模块。"
+
+[[rules]]
+id = "win.dev.gradle"
+name = "Gradle 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%USERPROFILE%\\.gradle\\caches"]
+process_guard = ["java.exe", "gradle.exe"]
+impact = "下次构建会重新下载依赖；不影响项目源码与 Gradle 配置。"
+note = "需要先关闭 Java/Gradle 进程。"
+
+[[rules]]
+id = "win.dev.cargo"
+name = "Cargo 下载缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%USERPROFILE%\\.cargo\\registry\\cache"]
+impact = "下次 cargo build 会重新下载 crate；不影响源码、toolchain 和已编译产物。"
+
+[[rules]]
+id = "win.dev.nuget"
+name = "NuGet HTTP 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\NuGet\\v3-cache"]
+impact = "下次还原 NuGet 包会重新下载；不影响项目文件。"
+
+[[rules]]
+id = "win.dev.jetbrains"
+name = "JetBrains 索引与缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = [
+  "%LOCALAPPDATA%\\JetBrains\\*\\index",
+  "%LOCALAPPDATA%\\JetBrains\\*\\caches",
+  "%LOCALAPPDATA%\\JetBrains\\*\\log",
+  "%LOCALAPPDATA%\\JetBrains\\*\\tmp",
+  "%LOCALAPPDATA%\\JetBrains\\*\\jcef_cache",
+]
+process_guard = [
+  "idea64.exe",
+  "goland64.exe",
+  "pycharm64.exe",
+  "clion64.exe",
+  "webstorm64.exe",
+  "rider64.exe",
+  "studio64.exe",
+]
+impact = "IDE 会重新建立索引；不影响项目源码、插件、设置和 LocalHistory。"
+note = "需要先关闭 JetBrains IDE。"
+
+[[rules]]
+id = "win.dev.vscode-cpptools"
+name = "VS Code C++ 智能感知缓存"
+category = "developer"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\vscode-cpptools"]
+process_guard = ["code.exe"]
+impact = "C++ 智能感知会重新解析；不影响扩展、设置和工作区文件。"
+note = "需要先关闭 VS Code。"
+
+[[rules]]
+id = "win.dev.maven"
+name = "Maven 本地仓库"
+category = "developer"
+risk = "review"
+platforms = ["windows"]
+default_selected = false
+paths = ["%USERPROFILE%\\.m2\\repository"]
+process_guard = ["java.exe", "mvn.exe"]
+impact = "离线构建需要本地仓库；删除后下次构建需要联网重新下载，可能耗时较长。"
+note = "默认不勾选。只有确认可以联网重新下载时才清理。"
+
+[[rules]]
+id = "win.dev.android-avd"
+name = "Android 模拟器"
+category = "developer"
+risk = "review"
+platforms = ["windows"]
+default_selected = false
+paths = ["%USERPROFILE%\\.android\\avd"]
+process_guard = ["emulator.exe", "qemu-system-x86_64.exe"]
+impact = "会删除模拟器与用户数据；删除后需要重新创建 AVD 并重新安装应用。"
+note = "默认不勾选。可能包含你仍需要的模拟器数据。"
+
+[[rules]]
+id = "win.app.updaters"
+name = "应用更新包缓存"
+category = "apps"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = [
+  "%LOCALAPPDATA%\\*-updater\\pending",
+  "%LOCALAPPDATA%\\*-updater\\installer.exe",
+]
+min_age_days = 30
+impact = "仅清理 30 天前的旧更新包；下次更新会重新下载，更新器本身保留。"
+
+[[rules]]
+id = "win.intel-shader"
+name = "Intel 着色器缓存"
+category = "system"
+risk = "safe"
+platforms = ["windows"]
+default_selected = true
+paths = ["%LOCALAPPDATA%\\Intel\\ShaderCache"]
+impact = "游戏/图形应用首次启动会重新编译着色器；不影响存档与设置。"
+
+# ---------------------------------------------------------------------------
+# macOS
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "mac.npm"
+name = "npm 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/.npm/_cacache"]
+impact = "下次 npm install 会重新下载依赖；不影响已安装的全局包与项目文件。"
+
+[[rules]]
+id = "mac.pip"
+name = "pip 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/Library/Caches/pip"]
+impact = "下次 pip install 会重新下载包；不影响已安装的 Python 环境。"
+
+[[rules]]
+id = "mac.yarn"
+name = "Yarn 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/Library/Caches/Yarn"]
+impact = "下次安装依赖会重新下载；不影响项目源码。"
+
+[[rules]]
+id = "mac.go-build"
+name = "Go 构建缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/Library/Caches/go-build"]
+impact = "下次 go build 会重新编译；不影响源码和已安装模块。"
+
+[[rules]]
+id = "mac.homebrew"
+name = "Homebrew 下载缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/Library/Caches/Homebrew"]
+impact = "已安装的软件不受影响；再次安装同一版本时需要重新下载。"
+
+[[rules]]
+id = "mac.node-gyp"
+name = "node-gyp 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/Library/Caches/node-gyp"]
+impact = "下次安装原生 npm 模块时会重新下载头文件；不影响已编译模块。"
+
+[[rules]]
+id = "mac.gradle"
+name = "Gradle 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/.gradle/caches"]
+process_guard = ["java"]
+impact = "下次构建会重新下载依赖；不影响项目源码与 Gradle 配置。"
+note = "需要先关闭 Java/Gradle 进程。"
+
+[[rules]]
+id = "mac.cargo"
+name = "Cargo 下载缓存"
+category = "developer"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/.cargo/registry/cache"]
+impact = "下次 cargo build 会重新下载 crate；不影响源码、toolchain 和已编译产物。"
+
+[[rules]]
+id = "mac.logs"
+name = "用户日志"
+category = "system"
+risk = "safe"
+platforms = ["macos"]
+default_selected = true
+paths = ["~/Library/Logs"]
+impact = "删除用户级日志；应用下次运行会重新生成，不影响配置与数据。"
+
+[[rules]]
+id = "mac.xcode-derived"
+name = "Xcode DerivedData"
+category = "developer"
+risk = "review"
+platforms = ["macos"]
+default_selected = false
+paths = ["~/Library/Developer/Xcode/DerivedData"]
+impact = "Xcode 会重新构建索引与产物；首次编译会变慢，不影响源码和归档。"
+note = "默认不勾选。大型项目重新索引可能耗时较长。"
+
+[[rules]]
+id = "mac.maven"
+name = "Maven 本地仓库"
+category = "developer"
+risk = "review"
+platforms = ["macos"]
+default_selected = false
+paths = ["~/.m2/repository"]
+process_guard = ["java"]
+impact = "离线构建需要本地仓库；删除后下次构建需要联网重新下载。"
+note = "默认不勾选。"
+
+# ---------------------------------------------------------------------------
+# Linux
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "linux.npm"
+name = "npm 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.npm/_cacache"]
+impact = "下次 npm install 会重新下载依赖；不影响已安装的全局包与项目文件。"
+
+[[rules]]
+id = "linux.pip"
+name = "pip 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.cache/pip"]
+impact = "下次 pip install 会重新下载包；不影响已安装的 Python 环境。"
+
+[[rules]]
+id = "linux.yarn"
+name = "Yarn 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.cache/yarn"]
+impact = "下次安装依赖会重新下载；不影响项目源码。"
+
+[[rules]]
+id = "linux.go-build"
+name = "Go 构建缓存"
+category = "developer"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.cache/go-build"]
+impact = "下次 go build 会重新编译；不影响源码和已安装模块。"
+
+[[rules]]
+id = "linux.gradle"
+name = "Gradle 缓存"
+category = "developer"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.gradle/caches"]
+process_guard = ["java"]
+impact = "下次构建会重新下载依赖；不影响项目源码与 Gradle 配置。"
+note = "需要先关闭 Java/Gradle 进程。"
+
+[[rules]]
+id = "linux.cargo"
+name = "Cargo 下载缓存"
+category = "developer"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.cargo/registry/cache"]
+impact = "下次 cargo build 会重新下载 crate；不影响源码、toolchain 和已编译产物。"
+
+[[rules]]
+id = "linux.thumbnails"
+name = "缩略图缓存"
+category = "system"
+risk = "safe"
+platforms = ["linux"]
+default_selected = true
+paths = ["~/.cache/thumbnails"]
+impact = "文件管理器会重新生成缩略图；不影响原文件。"
+
+[[rules]]
+id = "linux.maven"
+name = "Maven 本地仓库"
+category = "developer"
+risk = "review"
+platforms = ["linux"]
+default_selected = false
+paths = ["~/.m2/repository"]
+process_guard = ["java"]
+impact = "离线构建需要本地仓库；删除后下次构建需要联网重新下载。"
+note = "默认不勾选。"

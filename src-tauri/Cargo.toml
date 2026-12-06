@@ -1,0 +1,41 @@
+[package]
+name = "win-c-cleaner"
+version = "0.1.0"
+description = "安全优先、审核优先、可逆的跨平台缓存清理助手"
+authors = ["zzylydx"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "win_c_cleaner_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+walkdir = "2"
+glob = "0.3"
+dirs = "6"
+sysinfo = "0.29"
+fs2 = "0.4"
+trash = "5"
+opener = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+log = "0.4"
+env_logger = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_UI_Shell"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

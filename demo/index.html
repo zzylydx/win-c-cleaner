@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C 盘清理助手 · 产品 Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 6.5v2M12 15.5v2M6.5 12h2M15.5 12h2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M3.5 10h17"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5V9H8"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 2-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-2.8v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2-2 .1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H4v-2.8h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2-2 .1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4h2.8v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2 2-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.8h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 2.8 7.7 7 9.5 4.2-1.8 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></symbol>
+  <symbol id="i-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.2 2.3 3.4 5.3 3.4 8.5s-1.2 6.2-3.4 8.5c-2.2-2.3-3.4-5.3-3.4-8.5S9.8 5.8 12 3.5Z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 9v4.5"/><circle cx="12" cy="16.5" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="m6.5 7 .8 12h9.4l.8-12"/><path d="M10 11v4M14 11v4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+  <symbol id="i-admin" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.5-5.5 7-5.5s6.3 2 7 5.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h7l5 5v13H6V3Z"/><path d="M13 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 4v7h-7"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span>C</span></div>
+      <div class="brand-text">
+        <strong>C 盘清理助手</strong>
+        <span>WIN CLEANER</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="主导航">
+      <button class="nav-item active" data-view="dashboard"><svg class="icon"><use href="#i-grid"></use></svg><span>仪表盘</span></button>
+      <button class="nav-item" data-view="scan"><svg class="icon"><use href="#i-scan"></use></svg><span>扫描清理</span></button>
+      <button class="nav-item" data-view="large"><svg class="icon"><use href="#i-folder"></use></svg><span>大文件</span></button>
+      <button class="nav-item" data-view="history"><svg class="icon"><use href="#i-history"></use></svg><span>历史记录</span></button>
+      <button class="nav-item" data-view="settings"><svg class="icon"><use href="#i-settings"></use></svg><span>设置</span></button>
+      <button class="nav-item" data-view="safety"><svg class="icon"><use href="#i-shield"></use></svg><span>安全中心</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="safety-mini">
+        <div class="safety-mini-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
+        <div>
+          <strong>安全模式</strong>
+          <span>只清理可再生成数据</span>
+        </div>
+      </div>
+      <div class="version">v0.1 Demo · Apache-2.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title-block">
+        <div class="eyebrow">C: / 系统盘</div>
+        <h1 id="pageTitle">仪表盘</h1>
+        <p id="pageSubtitle">安全、透明地释放 C 盘空间</p>
+      </div>
+      <div class="top-actions">
+        <span class="demo-chip"><span class="dot"></span>演示模式 · 不会真实删除</span>
+        <label class="switch-label">
+          <span>管理员模式</span>
+          <button class="switch on" type="button" aria-label="管理员模式"></button>
+        </label>
+        <button class="btn btn-primary" id="scanBtn">
+          <svg class="icon"><use href="#i-scan"></use></svg>
+          立即扫描
+        </button>
+        <div class="avatar">D</div>
+      </div>
+    </header>
+
+    <!-- ================= 仪表盘 ================= -->
+    <section class="view active" id="view-dashboard">
+      <div class="grid hero-grid">
+        <article class="card hero">
+          <div class="hero-copy">
+            <div class="status-pill green"><span class="dot"></span>扫描完成 · <span id="lastScan">2 分钟前</span></div>
+            <div class="hero-label">C 盘可用空间</div>
+            <div class="hero-number"><strong id="freeGb">36.4</strong><span>GB</span></div>
+            <div class="hero-meta">共 150 GB · 已用 <b id="usedGb">113.6</b> GB</div>
+            <div class="meter"><span id="meterFill" style="width:75.7%"></span></div>
+            <div class="hero-stats">
+              <div><span>安全可清理</span><strong class="green-text">18.6 GB</strong></div>
+              <div><span>需要确认</span><strong class="amber-text">21.2 GB</strong></div>
+              <div><span>上次耗时</span><strong>48 秒</strong></div>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="blob blob-a"></div>
+            <div class="blob blob-b"></div>
+            <div class="donut">
+              <svg viewBox="0 0 180 180" class="donut-svg">
+                <defs>
+                  <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffffff"></stop>
+                    <stop offset="1" stop-color="#dcecff"></stop>
+                  </linearGradient>
+                </defs>
+                <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="16"></circle>
+                <circle id="donutArc" cx="90" cy="90" r="72" fill="none" stroke="url(#donutGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="109 452" transform="rotate(-90 90 90)"></circle>
+              </svg>
+              <div class="donut-center"><strong id="freePercent">24%</strong><span>可用</span></div>
+            </div>
+            <div class="floating-chip"><span class="dot green"></span>可安全释放 <b>18.6 GB</b></div>
+          </div>
+        </article>
+
+        <aside class="card system-card">
+          <div class="card-head">
+            <h3>系统状态</h3>
+            <span class="pill blue">实时</span>
+          </div>
+          <div class="status-list">
+            <div class="status-row">
+              <div class="status-icon blue-soft"><svg class="icon"><use href="#i-admin"></use></svg></div>
+              <div class="status-copy"><strong>管理员模式</strong><span>用于清理系统缓存</span></div>
+              <button class="switch on" type="button" aria-label="管理员模式"></button>
+            </div>
+            <div class="status-row">
+              <div class="status-icon green-soft"><svg class="icon"><use href="#i-trash"></use></svg></div>
+              <div class="status-copy"><strong>清理到回收站</strong><span>删除后仍可恢复</span></div>
+              <button class="switch on" type="button" aria-label="清理到回收站"></button>
+            </div>
+            <div class="status-row">
+              <div class="status-icon amber-soft"><svg class="icon"><use href="#i-disk"></use></svg></div>
+              <div class="status-copy"><strong>跳过网络盘</strong><span>避免误扫共享目录</span></div>
+              <button class="switch on" type="button" aria-label="跳过网络盘"></button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="mini-note">
+            <div class="mini-note-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
+            <div>
+              <strong>安全软件已检测</strong>
+              <span>第三方安全软件 + Windows Defender</span>
+            </div>
+            <span class="pill green">正常</span>
+          </div>
+          <p class="tiny-note">扫描为只读操作；执行清理前会再次要求你确认。</p>
+        </aside>
+      </div>
+
+      <div class="grid summary-grid">
+        <article class="card stat-card">
+          <div class="stat-top"><div class="stat-icon green-soft"><svg class="icon"><use href="#i-check"></use></svg></div><span class="pill green">推荐</span></div>
+          <div class="stat-label">安全可清理</div>
+          <div class="stat-value">18.6 <small>GB</small></div>
+          <div class="stat-foot">32 个项目 · 可重新生成</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-top"><div class="stat-icon amber-soft"><svg class="icon"><use href="#i-alert"></use></svg></div><span class="pill amber">需审核</span></div>
+          <div class="stat-label">需要你确认</div>
+          <div class="stat-value">21.2 <small>GB</small></div>
+          <div class="stat-foot">3 个项目 · 默认不勾选</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-top"><div class="stat-icon gray-soft"><svg class="icon"><use href="#i-shield"></use></svg></div><span class="pill gray">保护</span></div>
+          <div class="stat-label">受保护数据</div>
+          <div class="stat-value">7.7 <small>GB</small></div>
+          <div class="stat-foot">系统与个人文件 · 永不自动清理</div>
+        </article>
+        <article class="card stat-card accent-card">
+          <div class="stat-top"><div class="stat-icon blue-soft"><svg class="icon"><use href="#i-spark"></use></svg></div><span class="pill blue">预计</span></div>
+          <div class="stat-label">本次预计释放</div>
+          <div class="stat-value">18.6 <small>GB</small></div>
+          <div class="stat-foot">清理后可用约 55.0 GB</div>
+        </article>
+      </div>
+
+      <div class="grid category-grid">
+        <article class="card category-card" data-open-review="system">
+          <div class="cat-top"><div class="stat-icon blue-soft"><svg class="icon"><use href="#i-disk"></use></svg></div><span class="pill green">安全</span></div>
+          <h3>系统缓存</h3>
+          <p>临时文件、日志、崩溃转储</p>
+          <div class="cat-size">0.8 <small>GB</small></div>
+          <div class="cat-foot"><span>32 项</span><button class="link-btn">查看 <svg class="icon"><use href="#i-chevron"></use></svg></button></div>
+        </article>
+        <article class="card category-card" data-open-review="browser">
+          <div class="cat-top"><div class="stat-icon violet-soft"><svg class="icon"><use href="#i-browser"></use></svg></div><span class="pill green">安全</span></div>
+          <h3>浏览器缓存</h3>
+          <p>Chrome / Edge 缓存与 Code Cache</p>
+          <div class="cat-size">0.7 <small>GB</small></div>
+          <div class="cat-foot"><span>2 项 · 需关闭浏览器</span><button class="link-btn">查看 <svg class="icon"><use href="#i-chevron"></use></svg></button></div>
+        </article>
+        <article class="card category-card" data-open-review="dev">
+          <div class="cat-top"><div class="stat-icon teal-soft"><svg class="icon"><use href="#i-code"></use></svg></div><span class="pill green">安全</span></div>
+          <h3>开发工具缓存</h3>
+          <p>npm / pip / Gradle / JetBrains</p>
+          <div class="cat-size">13.1 <small>GB</small></div>
+          <div class="cat-foot"><span>1,284 项 · 会重新生成</span><button class="link-btn">查看 <svg class="icon"><use href="#i-chevron"></use></svg></button></div>
+        </article>
+        <article class="card category-card" data-open-review="updater">
+          <div class="cat-top"><div class="stat-icon amber-soft"><svg class="icon"><use href="#i-box"></use></svg></div><span class="pill green">安全</span></div>
+          <h3>应用更新包</h3>
+          <p>旧安装包与待更新缓存</p>
+          <div class="cat-size">4.0 <small>GB</small></div>
+          <div class="cat-foot"><span>16 项 · 保留更新器</span><button class="link-btn">查看 <svg class="icon"><use href="#i-chevron"></use></svg></button></div>
+        </article>
+      </div>
+
+      <div class="grid main-grid">
+        <article class="card table-card">
+          <div class="card-head">
+            <div>
+              <h3>清理建议</h3>
+              <p>默认只勾选安全项，其余需要你审核</p>
+            </div>
+            <button class="btn btn-ghost" data-open-review="all">审核全部 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>项目</th><th>类型</th><th>风险</th><th class="num">大小</th><th>说明</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon blue-soft"><svg class="icon"><use href="#i-disk"></use></svg></span><div><strong>系统临时文件</strong><span>Temp / CrashDumps / 日志</span></div></div></td>
+                  <td>系统</td><td><span class="pill green">安全</span></td><td class="num">0.8 GB</td><td class="muted">可直接重建</td>
+                  <td><button class="link-btn" data-open-review="system">查看</button></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon violet-soft"><svg class="icon"><use href="#i-browser"></use></svg></span><div><strong>浏览器缓存</strong><span>Chrome / Edge</span></div></div></td>
+                  <td>应用</td><td><span class="pill green">安全</span></td><td class="num">0.7 GB</td><td class="muted">需先关闭浏览器</td>
+                  <td><button class="link-btn" data-open-review="browser">查看</button></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon teal-soft"><svg class="icon"><use href="#i-code"></use></svg></span><div><strong>开发工具缓存</strong><span>npm / pip / Gradle / IDE</span></div></div></td>
+                  <td>开发</td><td><span class="pill green">安全</span></td><td class="num">13.1 GB</td><td class="muted">会重新生成或下载</td>
+                  <td><button class="link-btn" data-open-review="dev">查看</button></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-box"></use></svg></span><div><strong>应用更新包</strong><span>Squirrel / electron-updater</span></div></div></td>
+                  <td>应用</td><td><span class="pill green">安全</span></td><td class="num">4.0 GB</td><td class="muted">保留更新器本身</td>
+                  <td><button class="link-btn" data-open-review="updater">查看</button></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-app"></use></svg></span><div><strong>Android 模拟器</strong><span>示例 AVD</span></div></div></td>
+                  <td>开发</td><td><span class="pill amber">需确认</span></td><td class="num">9.3 GB</td><td class="muted">2020 年后未使用</td>
+                  <td><button class="link-btn" data-open-review="android">查看</button></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-box"></use></svg></span><div><strong>Maven 本地仓库</strong><span>.m2 / repository</span></div></div></td>
+                  <td>开发</td><td><span class="pill amber">需确认</span></td><td class="num">8.3 GB</td><td class="muted">离线构建需要</td>
+                  <td><button class="link-btn" data-open-review="maven">查看</button></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-item"><span class="row-icon gray-soft"><svg class="icon"><use href="#i-shield"></use></svg></span><div><strong>WinSxS 组件备份</strong><span>DISM 官方清理</span></div></div></td>
+                  <td>系统</td><td><span class="pill amber">需确认</span></td><td class="num">3.6 GB</td><td class="muted">需管理员 + 关闭安全软件</td>
+                  <td><button class="link-btn" data-open-review="winsxs">查看</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="card scope-card">
+          <div class="card-head">
+            <h3>扫描范围</h3>
+            <button class="icon-btn" aria-label="编辑扫描范围"><svg class="icon"><use href="#i-settings"></use></svg></button>
+          </div>
+          <div class="chips">
+            <span class="chip active">用户缓存</span>
+            <span class="chip active">系统临时</span>
+            <span class="chip active">浏览器</span>
+            <span class="chip active">开发工具</span>
+            <span class="chip active">应用更新</span>
+            <span class="chip">大文件</span>
+          </div>
+          <div class="divider"></div>
+          <div class="scope-row"><span>排除项</span><strong>3 个</strong></div>
+          <div class="scope-row"><span>上次扫描文件数</span><strong>486,231</strong></div>
+          <div class="scope-row"><span>扫描速度</span><strong>10,129 文件/秒</strong></div>
+          <div class="divider"></div>
+          <div class="mini-history">
+            <div class="mini-history-head"><strong>最近扫描</strong><span>查看全部</span></div>
+            <div class="mini-history-row"><span class="dot green"></span><div><strong>今天 15:31</strong><span>释放 33.7 GB</span></div><b>48s</b></div>
+            <div class="mini-history-row"><span class="dot blue"></span><div><strong>11 月 28 日</strong><span>释放 6.2 GB</span></div><b>51s</b></div>
+            <div class="mini-history-row"><span class="dot gray"></span><div><strong>11 月 12 日</strong><span>仅扫描，未清理</span></div><b>46s</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="grid bottom-grid">
+        <article class="card history-card">
+          <div class="card-head">
+            <h3>清理历史</h3>
+            <button class="link-btn" data-view="history">查看全部 <svg class="icon"><use href="#i-chevron"></use></svg></button>
+          </div>
+          <table class="data-table compact">
+            <thead><tr><th>时间</th><th>释放空间</th><th>项目</th><th>方式</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td>今天 15:31</td><td><strong>33.7 GB</strong></td><td>46 项</td><td>回收站</td><td><span class="pill green">完成</span></td></tr>
+              <tr><td>11 月 28 日</td><td><strong>6.2 GB</strong></td><td>12 项</td><td>回收站</td><td><span class="pill green">完成</span></td></tr>
+              <tr><td>11 月 12 日</td><td><strong>0 B</strong></td><td>0 项</td><td>—</td><td><span class="pill gray">仅扫描</span></td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="card tips-card">
+          <div class="tips-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
+          <h3>为什么默认不清理“需要确认”的项目？</h3>
+          <p>Android 模拟器、Maven 仓库、WinSxS 备份可能包含你仍然需要的数据。助手只负责找到它们并解释影响，是否删除由你决定。</p>
+          <button class="link-btn" data-view="safety">了解安全策略 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 扫描清理 ================= -->
+    <section class="view" id="view-scan">
+      <div class="grid scan-top-grid">
+        <article class="card scan-hero">
+          <div class="status-pill blue"><span class="dot"></span>只读扫描</div>
+          <h2>扫描 C 盘，先看清楚再决定</h2>
+          <p>扫描不会删除任何文件。完成后会按“安全 / 需确认 / 受保护”分组，默认只勾选安全项。</p>
+          <div class="scan-actions">
+            <button class="btn btn-primary" id="scanBtn2"><svg class="icon"><use href="#i-scan"></use></svg>开始扫描</button>
+            <button class="btn btn-ghost" data-open-review="all">查看上次结果</button>
+          </div>
+          <div class="scan-facts">
+            <span><svg class="icon"><use href="#i-clock"></use></svg>上次扫描 48 秒</span>
+            <span><svg class="icon"><use href="#i-file"></use></svg>486,231 个文件</span>
+            <span><svg class="icon"><use href="#i-shield"></use></svg>0 个文件被修改</span>
+          </div>
+        </article>
+        <aside class="card scan-scope-card">
+          <div class="card-head"><h3>扫描范围</h3><span class="pill blue">6 类</span></div>
+          <label class="checkline"><input type="checkbox" checked> 系统临时文件与日志</label>
+          <label class="checkline"><input type="checkbox" checked> 浏览器缓存（保留 Cookie / 密码）</label>
+          <label class="checkline"><input type="checkbox" checked> 开发工具缓存与索引</label>
+          <label class="checkline"><input type="checkbox" checked> 应用更新包与旧版本</label>
+          <label class="checkline"><input type="checkbox"> 大文件与旧安装包</label>
+          <label class="checkline"><input type="checkbox"> 系统组件备份（DISM）</label>
+          <p class="tiny-note">受保护路径始终不会进入扫描结果。</p>
+        </aside>
+      </div>
+
+      <div class="grid summary-grid">
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon green-soft"><svg class="icon"><use href="#i-check"></use></svg></div><span class="pill green">安全</span></div><div class="stat-label">可安全清理</div><div class="stat-value">18.6 <small>GB</small></div><div class="stat-foot">默认勾选</div></article>
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon amber-soft"><svg class="icon"><use href="#i-alert"></use></svg></div><span class="pill amber">审核</span></div><div class="stat-label">需要确认</div><div class="stat-value">21.2 <small>GB</small></div><div class="stat-foot">默认不勾选</div></article>
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon gray-soft"><svg class="icon"><use href="#i-shield"></use></svg></div><span class="pill gray">保护</span></div><div class="stat-label">受保护</div><div class="stat-value">7.7 <small>GB</small></div><div class="stat-foot">不会展示为可删除</div></article>
+        <article class="card stat-card accent-card"><div class="stat-top"><div class="stat-icon blue-soft"><svg class="icon"><use href="#i-spark"></use></svg></div><span class="pill blue">合计</span></div><div class="stat-label">本次可释放</div><div class="stat-value">18.6 <small>GB</small></div><div class="stat-foot">清理后可用约 55.0 GB</div></article>
+      </div>
+
+      <article class="card table-card">
+        <div class="card-head">
+          <div><h3>扫描结果</h3><p>按类别查看；展开后可逐项审核路径与影响</p></div>
+          <button class="btn btn-primary" data-open-review="all">审核并清理</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>类别</th><th>风险</th><th class="num">大小</th><th class="num">项目</th><th>影响</th><th>状态</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="cell-item"><span class="row-icon blue-soft"><svg class="icon"><use href="#i-disk"></use></svg></span><div><strong>系统缓存</strong><span>Temp / 日志 / 转储</span></div></div></td><td><span class="pill green">安全</span></td><td class="num">0.8 GB</td><td class="num">32</td><td class="muted">自动重建</td><td><span class="pill green">已选择</span></td><td><button class="link-btn" data-open-review="system">审核</button></td></tr>
+              <tr><td><div class="cell-item"><span class="row-icon violet-soft"><svg class="icon"><use href="#i-browser"></use></svg></span><div><strong>浏览器缓存</strong><span>Chrome / Edge</span></div></div></td><td><span class="pill green">安全</span></td><td class="num">0.7 GB</td><td class="num">2</td><td class="muted">需关闭浏览器</td><td><span class="pill green">已选择</span></td><td><button class="link-btn" data-open-review="browser">审核</button></td></tr>
+              <tr><td><div class="cell-item"><span class="row-icon teal-soft"><svg class="icon"><use href="#i-code"></use></svg></span><div><strong>开发工具缓存</strong><span>npm / pip / Gradle / IDE</span></div></div></td><td><span class="pill green">安全</span></td><td class="num">13.1 GB</td><td class="num">1,284</td><td class="muted">重新生成 / 下载</td><td><span class="pill green">已选择</span></td><td><button class="link-btn" data-open-review="dev">审核</button></td></tr>
+              <tr><td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-box"></use></svg></span><div><strong>应用更新包</strong><span>旧安装包</span></div></div></td><td><span class="pill green">安全</span></td><td class="num">4.0 GB</td><td class="num">16</td><td class="muted">保留更新器</td><td><span class="pill green">已选择</span></td><td><button class="link-btn" data-open-review="updater">审核</button></td></tr>
+              <tr><td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-app"></use></svg></span><div><strong>Android 模拟器</strong><span>AVD 与用户数据</span></div></div></td><td><span class="pill amber">需确认</span></td><td class="num">9.3 GB</td><td class="num">1</td><td class="muted">删除后需重建</td><td><span class="pill gray">未选择</span></td><td><button class="link-btn" data-open-review="android">审核</button></td></tr>
+              <tr><td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-box"></use></svg></span><div><strong>Maven 本地仓库</strong><span>.m2 / repository</span></div></div></td><td><span class="pill amber">需确认</span></td><td class="num">8.3 GB</td><td class="num">1</td><td class="muted">离线构建需要</td><td><span class="pill gray">未选择</span></td><td><button class="link-btn" data-open-review="maven">审核</button></td></tr>
+              <tr><td><div class="cell-item"><span class="row-icon gray-soft"><svg class="icon"><use href="#i-shield"></use></svg></span><div><strong>WinSxS 组件备份</strong><span>DISM 官方清理</span></div></div></td><td><span class="pill amber">需确认</span></td><td class="num">3.6 GB</td><td class="num">1</td><td class="muted">需管理员权限</td><td><span class="pill gray">未选择</span></td><td><button class="link-btn" data-open-review="winsxs">审核</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= 大文件 ================= -->
+    <section class="view" id="view-large">
+      <div class="notice amber"><svg class="icon"><use href="#i-alert"></use></svg><div><strong>大文件不会被默认勾选</strong><span>它们可能是你的照片、视频、项目文件或云盘同步数据。请逐项确认后再删除。</span></div><span class="pill amber">需人工审核</span></div>
+      <div class="grid large-grid">
+        <article class="card table-card">
+          <div class="card-head"><div><h3>大文件</h3><p>超过 200 MB，按大小排序</p></div><div class="segmented"><button class="active">全部</button><button>6 个月未访问</button><button>安装包</button></div></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th><input type="checkbox" aria-label="全选大文件"></th><th>文件</th><th class="num">大小</th><th>最后修改</th><th>类型</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><input type="checkbox"></td><td><div class="cell-item"><span class="row-icon blue-soft"><svg class="icon"><use href="#i-file"></use></svg></span><div><strong>示例系统镜像.iso</strong><span>C:\Users\demo\Downloads</span></div></div></td><td class="num">5.2 GB</td><td>2025-04-18</td><td><span class="pill gray">安装镜像</span></td><td><button class="link-btn" data-demo-action="open-folder">打开位置</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="cell-item"><span class="row-icon violet-soft"><svg class="icon"><use href="#i-file"></use></svg></span><div><strong>示例录屏.mp4</strong><span>C:\Users\demo\Videos</span></div></div></td><td class="num">2.4 GB</td><td>2025-08-02</td><td><span class="pill amber">个人文件</span></td><td><button class="link-btn" data-demo-action="open-folder">打开位置</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="cell-item"><span class="row-icon teal-soft"><svg class="icon"><use href="#i-file"></use></svg></span><div><strong>示例备份-2024.zip</strong><span>C:\Users\demo\CloudDrive\...\资料库</span></div></div></td><td class="num">370 MB</td><td>2024-12-11</td><td><span class="pill amber">云盘同步</span></td><td><button class="link-btn" data-demo-action="open-folder">打开位置</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="cell-item"><span class="row-icon amber-soft"><svg class="icon"><use href="#i-file"></use></svg></span><div><strong>示例数据.csv</strong><span>C:\Users\demo\Desktop\tmp</span></div></div></td><td class="num">500 MB</td><td>2026-03-09</td><td><span class="pill amber">工作文件</span></td><td><button class="link-btn" data-demo-action="open-folder">打开位置</button></td></tr>
+                <tr><td><input type="checkbox"></td><td><div class="cell-item"><span class="row-icon blue-soft"><svg class="icon"><use href="#i-file"></use></svg></span><div><strong>示例安装包.exe</strong><span>C:\Users\demo\Downloads</span></div></div></td><td class="num">260 MB</td><td>2023-06-21</td><td><span class="pill green">旧安装包</span></td><td><button class="link-btn" data-demo-action="open-folder">打开位置</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <aside class="card large-summary">
+          <div class="card-head"><h3>选择摘要</h3><span class="pill gray">未选择</span></div>
+          <div class="big-empty"><svg class="icon"><use href="#i-folder"></use></svg><strong>0 B</strong><span>勾选文件后显示可释放空间</span></div>
+          <div class="divider"></div>
+          <div class="scope-row"><span>扫描文件</span><strong>486,231</strong></div>
+          <div class="scope-row"><span>大于 200 MB</span><strong>5 个</strong></div>
+          <div class="scope-row"><span>受保护目录</span><strong>已跳过</strong></div>
+          <button class="btn btn-primary wide" data-demo-action="large-review">审核所选文件</button>
+          <p class="tiny-note">个人文件默认移入回收站，不会永久删除。</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= 历史记录 ================= -->
+    <section class="view" id="view-history">
+      <div class="grid summary-grid">
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon green-soft"><svg class="icon"><use href="#i-chart"></use></svg></div></div><div class="stat-label">累计释放</div><div class="stat-value">48.2 <small>GB</small></div><div class="stat-foot">最近 90 天</div></article>
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon blue-soft"><svg class="icon"><use href="#i-refresh"></use></svg></div></div><div class="stat-label">清理次数</div><div class="stat-value">12 <small>次</small></div><div class="stat-foot">平均每次 4.0 GB</div></article>
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon amber-soft"><svg class="icon"><use href="#i-clock"></use></svg></div></div><div class="stat-label">平均扫描耗时</div><div class="stat-value">47 <small>秒</small></div><div class="stat-foot">486k 文件</div></article>
+        <article class="card stat-card"><div class="stat-top"><div class="stat-icon gray-soft"><svg class="icon"><use href="#i-shield"></use></svg></div></div><div class="stat-label">恢复次数</div><div class="stat-value">0 <small>次</small></div><div class="stat-foot">没有误删报告</div></article>
+      </div>
+      <article class="card table-card">
+        <div class="card-head"><div><h3>清理记录</h3><p>每次执行都会留下可审计的记录</p></div><button class="btn btn-ghost" data-demo-action="export"><svg class="icon"><use href="#i-external"></use></svg>导出报告</button></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>时间</th><th>释放</th><th>项目</th><th>方式</th><th>耗时</th><th>状态</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>2026-12-06 15:31</td><td><strong>33.7 GB</strong></td><td>46 项</td><td>回收站</td><td>48s</td><td><span class="pill green">完成</span></td><td><button class="link-btn" data-demo-action="report">查看报告</button></td></tr>
+              <tr><td>2026-11-28 10:12</td><td><strong>6.2 GB</strong></td><td>12 项</td><td>回收站</td><td>51s</td><td><span class="pill green">完成</span></td><td><button class="link-btn" data-demo-action="report">查看报告</button></td></tr>
+              <tr><td>2026-11-12 19:40</td><td><strong>0 B</strong></td><td>0 项</td><td>—</td><td>46s</td><td><span class="pill gray">仅扫描</span></td><td><button class="link-btn" data-demo-action="report">查看报告</button></td></tr>
+              <tr><td>2026-10-30 09:18</td><td><strong>4.1 GB</strong></td><td>21 项</td><td>回收站</td><td>44s</td><td><span class="pill green">完成</span></td><td><button class="link-btn" data-demo-action="report">查看报告</button></td></tr>
+              <tr><td>2026-10-02 21:05</td><td><strong>4.2 GB</strong></td><td>18 项</td><td>永久删除</td><td>52s</td><td><span class="pill amber">需复核</span></td><td><button class="link-btn" data-demo-action="report">查看报告</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= 设置 ================= -->
+    <section class="view" id="view-settings">
+      <div class="grid settings-grid">
+        <article class="card settings-card">
+          <div class="card-head"><h3>清理偏好</h3><span class="pill blue">推荐</span></div>
+          <div class="setting-row"><div><strong>默认移入回收站</strong><span>清理后仍可从回收站恢复</span></div><button class="switch on" type="button" aria-label="默认移入回收站"></button></div>
+          <div class="setting-row"><div><strong>永久删除前二次确认</strong><span>需要手动输入“删除”才能继续</span></div><button class="switch on" type="button" aria-label="永久删除二次确认"></button></div>
+          <div class="setting-row"><div><strong>清理完成后显示报告</strong><span>包含路径、大小与跳过项</span></div><button class="switch on" type="button" aria-label="显示报告"></button></div>
+          <div class="setting-row"><div><strong>清理正在使用的文件</strong><span>默认关闭；锁定文件会跳过并报告</span></div><button class="switch" type="button" aria-label="清理正在使用的文件"></button></div>
+        </article>
+        <article class="card settings-card">
+          <div class="card-head"><h3>扫描设置</h3><span class="pill gray">只读</span></div>
+          <div class="setting-row"><div><strong>跳过网络驱动器</strong><span>避免扫描 NAS / 共享目录</span></div><button class="switch on" type="button" aria-label="跳过网络驱动器"></button></div>
+          <div class="setting-row"><div><strong>跳过符号链接与 junction</strong><span>防止越界删除</span></div><button class="switch on" type="button" aria-label="跳过符号链接"></button></div>
+          <div class="setting-row"><div><strong>扫描大文件</strong><span>只展示，不默认勾选</span></div><button class="switch on" type="button" aria-label="扫描大文件"></button></div>
+          <div class="setting-row"><div><strong>后台定时扫描</strong><span>每周一次，只生成报告</span></div><button class="switch" type="button" aria-label="后台定时扫描"></button></div>
+        </article>
+        <article class="card settings-card">
+          <div class="card-head"><h3>排除项</h3><button class="link-btn">添加目录</button></div>
+          <div class="exclude-list">
+            <div class="exclude-item"><span class="row-icon gray-soft"><svg class="icon"><use href="#i-folder"></use></svg></span><div><strong>C:\Users\demo\CloudDrive</strong><span>云盘同步目录 · 永不扫描</span></div><button class="icon-btn" aria-label="移除"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+            <div class="exclude-item"><span class="row-icon gray-soft"><svg class="icon"><use href="#i-folder"></use></svg></span><div><strong>C:\Users\demo\Documents</strong><span>个人文档 · 永不扫描</span></div><button class="icon-btn" aria-label="移除"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+            <div class="exclude-item"><span class="row-icon gray-soft"><svg class="icon"><use href="#i-folder"></use></svg></span><div><strong>C:\ProgramData\Package Cache</strong><span>卸载/修复需要 · 受保护</span></div><button class="icon-btn" aria-label="移除"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+          </div>
+        </article>
+        <article class="card settings-card">
+          <div class="card-head"><h3>隐私与更新</h3><span class="pill green">离线优先</span></div>
+          <div class="setting-row"><div><strong>匿名使用统计</strong><span>默认关闭；本 Demo 不联网</span></div><button class="switch" type="button" aria-label="匿名使用统计"></button></div>
+          <div class="setting-row"><div><strong>自动检查更新</strong><span>仅下载签名版本</span></div><button class="switch on" type="button" aria-label="自动检查更新"></button></div>
+          <div class="setting-row"><div><strong>Beta 版本</strong><span>提前体验新规则</span></div><button class="switch" type="button" aria-label="Beta 版本"></button></div>
+          <div class="divider"></div>
+          <div class="about-box"><div class="brand-mark small"><span>C</span></div><div><strong>C 盘清理助手</strong><span>v0.1.0 Demo · Apache-2.0 · 开源无广告</span></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 安全中心 ================= -->
+    <section class="view" id="view-safety">
+      <article class="card safety-hero">
+        <div class="status-pill green"><span class="dot"></span>安全策略 · 默认开启</div>
+        <h2>不会删除你还需要的东西</h2>
+        <p>我们把“不能删什么”写成硬规则，而不是依赖用户的判断。任何清理都必须经过扫描、审核、确认三步。</p>
+        <div class="principle-grid">
+          <div class="principle"><div class="stat-icon blue-soft"><svg class="icon"><use href="#i-search"></use></svg></div><strong>1. 只读扫描</strong><span>扫描阶段不调用任何删除 API，只读取大小、时间和路径。</span></div>
+          <div class="principle"><div class="stat-icon amber-soft"><svg class="icon"><use href="#i-alert"></use></svg></div><strong>2. 审核后执行</strong><span>安全项默认勾选，需确认项默认不勾选，受保护项不可选。</span></div>
+          <div class="principle"><div class="stat-icon green-soft"><svg class="icon"><use href="#i-trash"></use></svg></div><strong>3. 可恢复</strong><span>默认移入回收站；永久删除需要二次输入确认。</span></div>
+        </div>
+      </article>
+      <div class="grid safety-grid">
+        <article class="card">
+          <div class="card-head"><h3>受保护路径</h3><span class="pill gray">只读</span></div>
+          <div class="protected-list">
+            <div class="protected-item"><svg class="icon"><use href="#i-shield"></use></svg><div><strong>C:\Windows\System32</strong><span>系统核心文件</span></div><span class="pill gray">禁止</span></div>
+            <div class="protected-item"><svg class="icon"><use href="#i-shield"></use></svg><div><strong>C:\Windows\WinSxS</strong><span>只能通过 DISM 官方命令清理</span></div><span class="pill gray">禁止手删</span></div>
+            <div class="protected-item"><svg class="icon"><use href="#i-shield"></use></svg><div><strong>C:\ProgramData\Package Cache</strong><span>程序卸载 / 修复依赖</span></div><span class="pill gray">禁止</span></div>
+            <div class="protected-item"><svg class="icon"><use href="#i-shield"></use></svg><div><strong>桌面 / 文档 / 下载</strong><span>个人文件，只展示不默认勾选</span></div><span class="pill gray">需审核</span></div>
+            <div class="protected-item"><svg class="icon"><use href="#i-shield"></use></svg><div><strong>浏览器 Cookie / 密码</strong><span>只清缓存，不碰登录数据</span></div><span class="pill gray">禁止</span></div>
+            <div class="protected-item"><svg class="icon"><use href="#i-shield"></use></svg><div><strong>Windows 注册表</strong><span>本产品不做注册表清理</span></div><span class="pill gray">不涉及</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>规则与冲突检测</h3><span class="pill green">已验证</span></div>
+          <div class="rule-stat"><strong>128</strong><span>条清理规则</span><em>全部经过路径与风险校验</em></div>
+          <div class="divider"></div>
+          <div class="conflict-box">
+            <div class="status-icon amber-soft"><svg class="icon"><use href="#i-alert"></use></svg></div>
+            <div><strong>检测到安全软件：第三方安全软件 + Defender</strong><span>WinSxS 组件清理可能被自保护拦截。助手会提示你先临时关闭防护，或跳过该操作，不会自动修改安全软件设置。</span></div>
+          </div>
+          <div class="divider"></div>
+          <div class="scope-row"><span>路径规范化</span><strong class="green-text">已启用</strong></div>
+          <div class="scope-row"><span>Reparse Point 防护</span><strong class="green-text">已启用</strong></div>
+          <div class="scope-row"><span>删除白名单</span><strong class="green-text">已启用</strong></div>
+          <div class="scope-row"><span>操作日志</span><strong class="green-text">完整记录</strong></div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <span>C 盘清理助手 · 产品概念 Demo</span>
+      <span>所有数据均为演示模拟；不会扫描或删除真实文件。</span>
+    </footer>
+  </main>
+</div>
+
+<!-- ================= 审核弹窗 ================= -->
+<div class="modal-backdrop" id="reviewModal" hidden>
+  <div class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">CLEANUP REVIEW</div>
+        <h2 id="reviewTitle">审核清理项</h2>
+        <p>只有你勾选的项目会被处理。默认移入回收站。</p>
+      </div>
+      <button class="icon-btn" data-close-review aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+
+    <div class="review-summary">
+      <div><span>已选择</span><strong id="selectedSize">18.6 GB</strong></div>
+      <div><span>项目</span><strong id="selectedCount">1,334</strong></div>
+      <div><span>清理后可用</span><strong id="afterFree">55.0 GB</strong></div>
+    </div>
+
+    <div class="review-body" id="reviewBody"></div>
+
+    <div class="modal-foot" id="reviewFoot">
+      <label class="checkline"><input type="checkbox" id="recycleToggle" checked> 移入回收站（推荐）</label>
+      <div class="foot-actions">
+        <button class="btn btn-ghost" data-close-review>取消</button>
+        <button class="btn btn-primary" id="confirmClean">开始清理</button>
+      </div>
+    </div>
+
+    <div class="review-success" id="reviewSuccess" hidden>
+      <div class="success-mark"><svg class="icon"><use href="#i-check"></use></svg></div>
+      <h2>清理完成</h2>
+      <p>演示操作已结束，没有真实文件被删除。</p>
+      <div class="success-stats">
+        <div><span>释放空间</span><strong id="successSize">18.6 GB</strong></div>
+        <div><span>处理项目</span><strong id="successCount">1,334</strong></div>
+        <div><span>恢复方式</span><strong>回收站</strong></div>
+      </div>
+      <button class="btn btn-primary" data-close-review>完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 扫描弹窗 ================= -->
+<div class="modal-backdrop" id="scanModal" hidden>
+  <div class="modal scan-modal" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+    <div class="scan-orbit"><div class="scan-core"><svg class="icon"><use href="#i-scan"></use></svg></div></div>
+    <h2 id="scanTitle">正在扫描 C 盘</h2>
+    <p id="scanStep">正在读取系统缓存...</p>
+    <div class="progress"><span id="scanProgress" style="width:0%"></span></div>
+    <div class="scan-meta"><span id="scanPercent">0%</span><span>只读扫描，不会修改文件</span></div>
+    <button class="btn btn-ghost" id="cancelScan">取消扫描</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
